@@ -3,7 +3,7 @@ schema_version: 1
 context:
   name: qe
   version: "7.5"
-  mpi: openmpi
+  mpi: ${{ mpi or "openmpi" }}
   mpi_prefix: "mpi_${{ mpi }}"
 
 package:
@@ -15,16 +15,15 @@ source:
   sha256: 7e1f7a9a21b63192f5135218bee20a5321b66582e4756536681b76e9c59b3cc8
 
 build:
-  number: 2
+  number: 3
   skip: win
   script: build.sh
 
 requirements:
   build:
-    - ${{ compiler('c') }}
-    - ${{ stdlib('c') }}
+    - ${{ compiler('c') }}  # [mpi != "mvapich"]
+#   - ${{ stdlib('c') }}
     - ${{ compiler('fortran') }}
-    - openmpi-mpifort
     - cmake >=3.18.0
     - make
     - m4
@@ -39,8 +38,9 @@ requirements:
     - libcblas
     - liblapack
     - liblapacke
-    - "hdf5 * *${{ mpi_prefix }}_*"
-    - openmpi
+    - esme_hdf5_mvapich_4_1  # [mpi == "mvapich"]
+#   - "hdf5 * *${{ mpi_prefix }}_*"
+    - ${{ mpi }}
     - scalapack
     - "elpa * *${{ mpi_prefix }}_*"
     - fftw
@@ -50,7 +50,7 @@ requirements:
     #- libxc
   run:
     - fftw
-    - openmpi
+    - ${{ mpi }}
     - scalapack
     - elpa
 
@@ -134,3 +134,4 @@ extra:
     - wolfv
     - ltalirz
     - unkcpz
+    - j34ni
