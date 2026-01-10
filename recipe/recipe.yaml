@@ -21,7 +21,7 @@ build:
 
 requirements:
   build:
-    - ${{ compiler('c') }}  # [mpi != "mvapich"]
+    - ${{ compiler('c') }}
 #   - ${{ stdlib('c') }}
     - ${{ compiler('fortran') }}
     - cmake >=3.18.0
@@ -38,8 +38,9 @@ requirements:
     - libcblas
     - liblapack
     - liblapacke
-    - esme_hdf5_mvapich_4_1  # [mpi == "mvapich"]
-#   - "hdf5 * *${{ mpi_prefix }}_*"
+    - if: mpi == 'mvapich'
+      then: esme_hdf5_mvapich_4_1
+      else: "hdf5 * *${{ mpi_prefix }}_*" 
     - ${{ mpi }}
     - scalapack
     - "elpa * *${{ mpi_prefix }}_*"
